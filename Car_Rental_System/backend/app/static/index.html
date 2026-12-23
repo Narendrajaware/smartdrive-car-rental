@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5fb">
+    <meta name="description" content="Find, compare, and book your next rental car with RideHub.">
+    <title>RideHub — Car rentals, made easy</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell" id="dashboard">
+      <header class="topbar">
+        <a class="brand" href="#dashboard" aria-label="RideHub home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="20" fill="currentColor"/>
+              <path d="M10 23.5h20l-2.7-7.3a3 3 0 0 0-2.8-2H15.5a3 3 0 0 0-2.8 2L10 23.5Z" fill="#fff"/>
+              <path d="M8.5 24.5a2 2 0 0 1 2-2h19a2 2 0 0 1 2 2v4h-3v-2H11.5v2h-3v-4Z" fill="#fff"/>
+              <circle cx="14" cy="24" r="1.2" fill="#4F74F8"/>
+              <circle cx="26" cy="24" r="1.2" fill="#4F74F8"/>
+            </svg>
+          </span>
+          <span>Ride<span class="brand-accent">Hub</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#dashboard"><span aria-hidden="true">⌂</span> Overview</a>
+          <a class="nav-link" href="#fleet">Explore cars</a>
+          <a class="nav-link" href="#rentals">My rentals</a>
+        </nav>
+
+        <div class="top-actions">
+          <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <span class="user-greeting" id="userGreeting" hidden></span>
+          <button class="button button-outline" id="loginButton" type="button">Sign in</button>
+          <button class="icon-button logout-button" id="logoutButton" type="button" aria-label="Sign out" title="Sign out" hidden>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero-card" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span> YOUR NEXT JOURNEY STARTS HERE</p>
+            <h1 id="heroTitle">Make room for<br>the <span>good miles.</span></h1>
+            <p class="hero-description">Find a car that fits your plans. Browse the fleet and book your next drive in just a few clicks.</p>
+            <div class="hero-actions">
+              <a class="button button-light" href="#fleet">Explore cars <span aria-hidden="true">→</span></a>
+              <div class="hero-availability"><span class="live-dot"></span><span id="heroAvailability">Loading available cars…</span></div>
+            </div>
+          </div>
+          <div class="hero-vehicle">
+            <div class="hero-vehicle-glow"></div>
+            <div class="hero-vehicle-label">
+              <span class="label-kicker">FEATURED RIDE</span>
+              <span class="label-name" id="featuredName">Your next car</span>
+              <span class="label-price" id="featuredPrice">Choose from the fleet</span>
+            </div>
+            <div class="vehicle-art hero-art" id="heroCarArt" aria-hidden="true"></div>
+            <span class="hero-orbit orbit-one"></span>
+            <span class="hero-orbit orbit-two"></span>
+          </div>
+          <div class="hero-index" aria-hidden="true">01 <span></span> 03</div>
+        </section>
+
+        <section class="stats-grid" aria-label="Your rental overview">
+          <article class="stat-card">
+            <div class="stat-icon blue-icon" aria-hidden="true">↗</div>
+            <div class="stat-content">
+              <p class="stat-label">Cars available</p>
+              <p class="stat-value" id="availableCount">—</p>
+              <p class="stat-note">Ready to reserve</p>
+            </div>
+            <div class="stat-watermark" aria-hidden="true">⌁</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon mint-icon" aria-hidden="true">▣</div>
+            <div class="stat-content">
+              <p class="stat-label">My rentals</p>
+              <p class="stat-value" id="bookingCount">—</p>
+              <p class="stat-note" id="bookingCountNote">Sign in to see bookings</p>
+            </div>
+            <div class="stat-watermark" aria-hidden="true">▤</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon amber-icon" aria-hidden="true">₹</div>
+            <div class="stat-content">
+              <p class="stat-label">Rental total</p>
+              <p class="stat-value" id="rentalTotal">—</p>
+              <p class="stat-note">Confirmed bookings</p>
+            </div>
+            <div class="stat-watermark" aria-hidden="true">◌</div>
+          </article>
+        </section>
+
+        <div class="dashboard-grid">
+          <div class="primary-column">
+            <section class="panel fleet-panel" id="fleet" aria-labelledby="fleetTitle">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">PICK YOUR DRIVE</p>
+                  <h2 id="fleetTitle">Explore the fleet</h2>
+                </div>
+                <span class="result-count-wrap"><span class="active-budget" id="activeBudget"></span><span class="result-count" id="resultCount">Loading…</span></span>
+              </div>
+
+              <div class="fleet-controls">
+                <label class="search-box">
+                  <span class="search-icon" aria-hidden="true">⌕</span>
+                  <span class="sr-only">Search cars</span>
+                  <input id="carSearch" type="search" placeholder="Search brand, model or registration…" autocomplete="off">
+                  <kbd>/</kbd>
+                </label>
+                <label class="sort-control">
+                  <span class="sr-only">Sort cars</span>
+                  <select id="sortCars">
+                    <option value="recommended">Recommended</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                    <option value="brand">Brand A–Z</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="filter-row" id="brandFilters" aria-label="Filter by brand"></div>
+              <div class="car-grid" id="carGrid" aria-live="polite">
+                <div class="loading-state"><span class="spinner"></span> Finding cars for you…</div>
+              </div>
+              <p class="notice-line" id="fleetNotice" role="status"></p>
+            </section>
+
+            <section class="panel rentals-panel" id="rentals" aria-labelledby="rentalsTitle">
+              <div class="section-heading rentals-heading">
+                <div>
+                  <p class="eyebrow">YOUR TRIPS</p>
+                  <h2 id="rentalsTitle">Recent rentals</h2>
+                </div>
+                <button class="text-button" id="refreshBookings" type="button">Refresh <span aria-hidden="true">↻</span></button>
+              </div>
+              <div class="rentals-list" id="rentalsList">
+                <div class="empty-rentals">
+                  <span class="empty-icon" aria-hidden="true">▤</span>
+                  <div><strong>Your bookings will show up here</strong><p>Sign in to view and manage your rentals.</p></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel admin-panel" id="adminPanel" aria-labelledby="adminTitle" hidden>
+              <div class="section-heading">
+                <div><p class="eyebrow">FLEET TOOLS</p><h2 id="adminTitle">Add a car</h2></div>
+                <span class="admin-badge">ADMIN</span>
+              </div>
+              <form id="addCarForm" class="admin-form">
+                <label>Brand<input name="brand" maxlength="100" required placeholder="e.g. Toyota"></label>
+                <label>Model<input name="model" maxlength="100" required placeholder="e.g. Corolla"></label>
+                <label>Registration number<input name="registration_number" maxlength="50" required placeholder="e.g. MH12AB1234"></label>
+                <label>Price per day (₹)<input name="price_per_day" type="number" min="0.01" step="0.01" required placeholder="2500"></label>
+                <button class="button button-primary" type="submit">Add to fleet <span aria-hidden="true">＋</span></button>
+              </form>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="panel booking-panel" aria-labelledby="bookingTitle">
+              <div class="booking-panel-top">
+                <div>
+                  <p class="eyebrow">READY WHEN YOU ARE</p>
+                  <h2 id="bookingTitle">Book your ride</h2>
+                </div>
+                <span class="booking-symbol" aria-hidden="true">✦</span>
+              </div>
+
+              <div class="selected-car" id="selectedCarSummary">
+                <div class="selected-car-art" id="selectedCarArt" aria-hidden="true"><span>🚘</span></div>
+                <div class="selected-car-copy">
+                  <span class="selected-label">SELECTED VEHICLE</span>
+                  <strong id="selectedCarName">Choose a car</strong>
+                  <span id="selectedCarPrice">Pick a car from the fleet to start</span>
+                </div>
+              </div>
+
+              <form id="bookingForm">
+                <div class="date-fields">
+                  <label class="form-field">
+                    <span>Pick-up date</span>
+                    <input id="startDate" name="start_date" type="date" required>
+                  </label>
+                  <span class="date-divider" aria-hidden="true">→</span>
+                  <label class="form-field">
+                    <span>Return date</span>
+                    <input id="endDate" name="end_date" type="date" required>
+                  </label>
+                </div>
+                <div class="booking-quote">
+                  <span id="quoteDescription">Select a car to see your total</span>
+                  <strong id="bookingTotal">₹—</strong>
+                </div>
+                <button class="button button-primary button-wide" id="bookButton" type="submit" disabled>Continue to book <span aria-hidden="true">→</span></button>
+                <p class="form-hint" id="bookingHint">Sign in is required to confirm a reservation.</p>
+                <p class="notice-line" id="bookingNotice" role="status"></p>
+              </form>
+            </section>
+
+            <section class="search-assistant panel" aria-labelledby="assistantTitle">
+              <div class="assistant-heading">
+                <div class="assistant-icon" aria-hidden="true">✳</div>
+                <div><p class="eyebrow">SMART SEARCH</p><h2 id="assistantTitle">Find your match</h2></div>
+              </div>
+              <p class="assistant-description">Describe what you need and we’ll filter the available cars.</p>
+              <form class="assistant-form" id="assistantForm">
+                <label class="sr-only" for="assistantInput">Describe your ideal rental car</label>
+                <input id="assistantInput" type="search" placeholder="Try “SUV under 3000”">
+                <button class="icon-button send-button" type="submit" aria-label="Search fleet">→</button>
+              </form>
+              <div class="suggestion-row">
+                <button type="button" class="suggestion-chip" data-query="under 2000">Under ₹2,000</button>
+                <button type="button" class="suggestion-chip" data-query="SUV">SUVs</button>
+              </div>
+              <p class="assistant-footnote">Search runs on the cars currently in the fleet.</p>
+            </section>
+
+            <section class="help-card">
+              <div class="help-icon" aria-hidden="true">?</div>
+              <div><strong>Need a hand?</strong><p>Sign in to book and manage your rentals.</p></div>
+              <button class="help-arrow" id="helpSignIn" type="button" aria-label="Sign in">↗</button>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="footer">
+          <span>© <span id="currentYear"></span> RideHub</span>
+          <span>Made for the road ahead.</span>
+          <a href="/docs" target="_blank" rel="noreferrer">API documentation <span aria-hidden="true">↗</span></a>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close dialog">×</button></form>
+      <div class="dialog-brand"><span class="brand-mark" aria-hidden="true">R</span><span>Ride<span class="brand-accent">Hub</span></span></div>
+      <p class="eyebrow">WELCOME TO THE DRIVER'S SEAT</p>
+      <h2 id="authTitle">Sign in to RideHub</h2>
+      <p class="dialog-description" id="authDescription">Access your bookings and reserve a car.</p>
+      <form id="authForm" class="auth-form">
+        <label id="nameField" hidden>Full name<input name="name" autocomplete="name" maxlength="100"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <p class="notice-line" id="authNotice" role="status"></p>
+        <button class="button button-primary button-wide" id="authSubmit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-switch"><span id="authSwitchText">New to RideHub?</span> <button type="button" id="authSwitch">Create an account</button></p>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
