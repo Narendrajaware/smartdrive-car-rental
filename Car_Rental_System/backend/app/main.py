@@ -9,6 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from app.routers import ai, bookings, users, vehicles
 from seed import seed_cars
 
+from app.database import Base, engine
+from app import models
+
 STATIC_DIR = Path(__file__).parent / "static"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
@@ -16,7 +19,12 @@ FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    # Step 1: Create database tables if they do not exist
+    Base.metadata.create_all(bind=engine)
+
+    # Step 2: Insert default car data
     seed_cars()
+
     yield
 
 
