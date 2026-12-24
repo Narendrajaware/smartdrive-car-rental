@@ -81,6 +81,25 @@ To build the production frontend, run `npm.cmd run build` in `frontend\`.
 FastAPI serves the generated `frontend\dist` app and its client-side routes
 when the build exists.
 
+## Deploy publicly (Render + Neon)
+
+The root `Dockerfile` builds the frontend and runs it with the FastAPI backend
+as one service. `render.yaml` configures a free Render web service in
+Singapore; it does not create a database.
+
+1. Create a PostgreSQL project in Neon, preferably in Singapore, and copy its
+   connection string with SSL enabled.
+2. Push this repository to GitHub, then create a Blueprint in the Render
+   Dashboard from that repository.
+3. Set `DATABASE_URL` to the Neon connection string and `GEMINI_API_KEY` in
+   the Render service's environment settings. Render generates `SECRET_KEY`.
+   Keep these values in the hosting dashboard, never in Git.
+4. Open the public `onrender.com` URL shown after the deployment succeeds.
+
+Render's free web service can spin down when idle, so the first visit afterward
+may take about a minute. Check the current Render and Neon free-tier limits
+before using this setup for important or production data.
+
 ## Features
 
 - Responsive homepage, fleet search and filters, and vehicle cards
